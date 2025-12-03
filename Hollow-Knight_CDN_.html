@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Hollow Knight WebGL Loader</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background: #231F20;
+            font-family: sans-serif;
+        }
+        #loading-text {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 32px;
+        }
+        #loading-bar-container {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 30px;
+            border: 2px solid white;
+        }
+        #loading-bar {
+            width: 0%;
+            height: 100%;
+            background: #00ff00;
+        }
+        #unity-container {
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading-text">LOADING...</div>
+    <div id="loading-bar-container">
+        <div id="loading-bar"></div>
+    </div>
+    <div id="unity-container">
+        <canvas id="unity-canvas"></canvas>
+    </div>
+
+    <script>
+        const loadingText = document.getElementById('loading-text');
+        const loadingBar = document.getElementById('loading-bar');
+        const container = document.getElementById('unity-container');
+        const canvas = document.getElementById('unity-canvas');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // URLs from CDN
+        const dataUrl = "https://cdn.jsdelivr.net/gh/web-ports/hollow-knight@latest/Build/hk.data";
+        const wasmUrl = "https://cdn.jsdelivr.net/gh/web-ports/hollow-knight@latest/Build/hk.wasm";
+        const frameworkUrl = "https://cdn.jsdelivr.net/gh/web-ports/hollow-knight@latest/Build/hk.framework.js";
+        const loaderUrl = "https://cdn.jsdelivr.net/gh/web-ports/hollow-knight@latest/Build/hk.loader.js";
+        const streamingAssetsUrl = "https://cdn.jsdelivr.net/gh/web-ports/hollow-knight@latest/StreamingAssets";
+
+        // Load Unity
+        const script = document.createElement('script');
+        script.src = loaderUrl;
+        script.onload = () => {
+            container.style.display = 'block';
+            createUnityInstance(canvas, {
+                dataUrl,
+                frameworkUrl,
+                codeUrl: wasmUrl,
+                streamingAssetsUrl,
+                companyName: "Team Cherry & Truffled",
+                productName: "Hollow Knight",
+                productVersion: "1.0",
+                devicePixelRatio: 1
+            }, (progress) => {
+                loadingBar.style.width = (progress * 100).toFixed(2) + "%";
+                loadingText.textContent = `LOADING... ${(progress*100).toFixed(1)}%`;
+            }).then(() => {
+                loadingText.remove();
+                loadingBar.parentElement.remove();
+            }).catch(err => alert(err));
+        };
+        document.body.appendChild(script);
+    </script>
+</body>
+</html>
